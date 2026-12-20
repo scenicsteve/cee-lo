@@ -1,0 +1,9 @@
+{
+  "name": "cee-lo",
+  "version": "1.0.0",
+  "description": "Cee-lo dice game: you vs. the computer, in one page.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
