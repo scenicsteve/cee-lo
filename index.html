@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Cee-lo">
 <meta name="theme-color" content="#0d3b2a">
 <title>Cee-lo</title>
+<meta name="claude:search" content="A cee-lo dice game where you play against the computer for play chips. Choose a bet, tap Roll and watch three animated dice tumble on a green felt table; 4-5-6 wins, 1-2-3 loses, triples beat points. Includes a roll history and a rules sheet. Also known as See-Lo, Chinchirorin or Three Dice.">
 <style>
   :root {
     --felt: #0f4a34;
@@ -80,6 +81,8 @@
   }
   .chips.bump { animation: bump 0.5s ease; }
   @keyframes bump { 40% { transform: scale(1.15); } }
+  .header-tools { display: flex; align-items: center; gap: 8px; }
+  claude-share { --claude-color: var(--ink); --claude-background: rgba(0,0,0,0.28); --claude-radius: 20px; --claude-height: 40px; }
   .icon-btn {
     width: 40px; height: 40px; border-radius: 50%;
     border: 0; background: rgba(0,0,0,0.28);
@@ -273,7 +276,10 @@
       <span class="chip-icon" aria-hidden="true"></span>
       <span id="chip-count">100</span>
     </div>
-    <button class="icon-btn" id="rules-btn" aria-label="Rules" aria-haspopup="dialog">?</button>
+    <div class="header-tools">
+      <claude-share></claude-share>
+      <button class="icon-btn" id="rules-btn" aria-label="Rules" aria-haspopup="dialog">?</button>
+    </div>
   </header>
 
   <section class="table" aria-label="Dice table">
@@ -696,6 +702,7 @@
     el.rulesClose.focus({ preventScroll: true });
   }
   function closeRules() {
+    disarmReset();
     el.rules.classList.remove('open');
     el.rules.setAttribute('aria-hidden', 'true');
     if (lastFocus) lastFocus.focus({ preventScroll: true });
@@ -706,12 +713,24 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && el.rules.classList.contains('open')) closeRules();
   });
+  // Two-tap confirmation (window.confirm is blocked in some embedded viewers).
+  const RESET_LABEL = el.resetBtn.textContent;
+  let resetArmed = null;
+  function disarmReset() {
+    clearTimeout(resetArmed);
+    resetArmed = null;
+    el.resetBtn.textContent = RESET_LABEL;
+  }
   el.resetBtn.addEventListener('click', () => {
     if (rolling) return;
-    if (confirm('Reset your chips to 100? Your history is kept.')) {
-      restart();
-      closeRules();
+    if (!resetArmed) {
+      el.resetBtn.textContent = 'Tap again to reset (history is kept)';
+      resetArmed = setTimeout(disarmReset, 4000);
+      return;
     }
+    disarmReset();
+    restart();
+    closeRules();
   });
 
   // Initial render
